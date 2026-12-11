@@ -1,0 +1,47 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using Photon.Pun;
+public class Bullet : MonoBehaviour
+{
+
+    private Rigidbody2D _rb;
+    private float timer;
+    private PhotonView pv;
+
+    public bool IsMine => pv.IsMine;
+
+    void Start()
+    {
+        timer = 5;
+        pv = this.gameObject.GetComponent<PhotonView>();
+        _rb = this.gameObject.GetComponent<Rigidbody2D>();
+        if (!pv.IsMine)
+        {
+            Destroy(_rb);
+        }
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        if (pv.IsMine)
+        {
+            timer -= Time.deltaTime;
+            if (timer <= 0)
+            {
+                PhotonNetwork.Destroy(this.gameObject);
+            }
+        }
+
+    }
+
+    [PunRPC]
+    public void DestroyBullet()
+    {
+        if (pv != null && pv.IsMine)
+        {
+            PhotonNetwork.Destroy(gameObject);
+        }
+    }
+}
